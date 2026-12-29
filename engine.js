@@ -1,9 +1,6 @@
 var activeTab = 'sheet';
 var rollMode = 'normal';
 var lastRollText = 'Нажми на характеристику или навык.';
-var lastTaskId = null;
-var lastRollId = null;
-var isFirstLoad = true;
 var unlocked = false;
 
 var state = {
@@ -13,15 +10,7 @@ var state = {
     rafa:  { hp: 15, res: 3 },
     connor:{ hp: 18, res: 4 }
   },
-  npcHp: { g1: 12, g2: 12, g3: 12, k1: 14, k2: 14, k3: 14, k4: 14 },
-  initList: [],
-  initTurn: 0,
-  combatMode: false,
-  task: null,
-  lastRoll: null,
-  felixSignal: false,
-  gifts: {},
-  logs: []
+  felixSignal: false
 };
 
 function checkUnlock() {
@@ -38,57 +27,12 @@ function checkUnlock() {
 }
 
 function saveState() {
-  localStorage.setItem('sc_gta_state', JSON.stringify(state));
+  localStorage.setItem('sc_player_' + PAGE_ROLE, JSON.stringify(state));
 }
 
 function loadState() {
-  var raw = localStorage.getItem('sc_gta_state');
-  if (raw) applyIncoming(JSON.parse(raw));
-  else isFirstLoad = false;
-}
-
-function applyIncoming(inc) {
-  state = Object.assign({}, state, inc);
-  if (isFirstLoad) {
-    isFirstLoad = false;
-    if (state.task) lastTaskId = state.task.id;
-    if (state.lastRoll) {
-      lastRollId = state.lastRoll.id;
-      lastRollText = state.lastRoll.caption;
-    }
-    render();
-    return;
-  }
-  if (unlocked && state.task && state.task.id !== lastTaskId) {
-    lastTaskId = state.task.id;
-    var t = document.getElementById('missionToast');
-    if (t) {
-      t.classList.toggle('urgent', !!state.task.urgent);
-      document.getElementById('missionTag').textContent = state.task.urgent ? '[!] ТРЕВОГА // НОВАЯ ЦЕЛЬ' : 'ЗАДАНИЕ ОБНОВЛЕНО';
-      document.getElementById('missionText').textContent = state.task.text;
-      t.classList.add('visible');
-      setTimeout(function() { t.classList.remove('visible'); }, 6000);
-    }
-  }
-  if (unlocked && state.lastRoll && state.lastRoll.id !== lastRollId) {
-    lastRollId = state.lastRoll.id;
-    showDice(state.lastRoll.val, state.lastRoll.caption, state.lastRoll.is20, state.lastRoll.is1);
-  }
-  render();
-}
-
-window.addEventListener('storage', function(e) { if (e.key === 'sc_gta_state') loadState(); });
-
-function broadcastRoll(val, caption, is20, is1) {
-  var actor = CHARACTERS[PAGE_ROLE] ? CHARACTERS[PAGE_ROLE].name.split(' ')[0] : 'МАСТЕР';
-  var full = '[' + actor + '] ' + caption;
-  state.lastRoll = { id: Date.now() + Math.random(), val: val, caption: full, is20: is20, is1: is1 };
-  lastRollId = state.lastRoll.id;
-  var time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  state.logs.unshift({ time: time, actor: actor, text: caption });
-  if (state.logs.length > 30) state.logs.pop();
-  saveState();
-  showDice(val, full, is20, is1);
+  var raw = localStorage.getItem('sc_player_' + PAGE_ROLE);
+  if (raw) state = Object.assign({}, state, JSON.parse(raw));
 }
 
 function rollD20(label, mod) {
@@ -96,22 +40,19 @@ function rollD20(label, mod) {
   var r2 = Math.floor(Math.random() * 20) + 1;
   var raw = rollMode === 'adv' ? Math.max(r1, r2) : (rollMode === 'dis' ? Math.min(r1, r2) : r1);
   var tot = raw + mod;
-  if (label === 'Инициатива' && CHARACTERS[PAGE_ROLE]) {
-    addInit(CHARACTERS[PAGE_ROLE].name.split(' ')[0], tot);
-  }
   var mStr = mod >= 0 ? '+ ' + mod : '- ' + Math.abs(mod);
-  broadcastRoll(raw, label + ': d20(' + raw + ') ' + mStr + ' = ' + tot, raw === 20, tot <= 1);
+  showDice(raw, label + ': d20(' + raw + ') ' + mStr + ' = ' + tot, raw === 20, tot <= 1);
 }
 
 function rollCustom(expr, label) {
   if (expr === 'COIN') {
     var s = Math.random() < 0.5 ? 'ОРЁЛ' : 'РЕШКА';
-    broadcastRoll(s, label + ': ' + s, s === 'ОРЁЛ', s === 'РЕШКА');
+    showDice(s, label + ': ' + s, s === 'ОРЁЛ', s === 'РЕШКА');
     return;
   }
   if (expr === '3x1d4') {
     var a = [Math.floor(Math.random() * 4) + 1, Math.floor(Math.random() * 4) + 1, Math.floor(Math.random() * 4) + 1];
-    broadcastRoll(a[0] + a[1] + a[2], label + ': [' + a.join(',') + '] = ' + (a[0] + a[1] + a[2]), false, false);
+    showDice(a[0] + a[1] + a[2], label + ': [' + a.join(',') + '] = ' + (a[0] + a[1] + a[2]), false, false);
     return;
   }
   var parts = expr.split('+');
@@ -122,7 +63,7 @@ function rollCustom(expr, label) {
   var sum = 0;
   for (var i = 0; i < cnt; i++) sum += Math.floor(Math.random() * sides) + 1;
   var tot = sum + bonus;
-  broadcastRoll(tot, label + ' (' + expr + ') = ' + tot, sides === 20 && sum === 20, false);
+  showDice(tot, label + ' (' + expr + ') = ' + tot, sides === 20 && sum === 20, false);
 }
 
 function showDice(val, caption, is20, is1) {
@@ -151,50 +92,32 @@ function showDice(val, caption, is20, is1) {
   render();
 }
 
-function changeHp(c, d) { state.chars[c].hp = Math.max(0, Math.min(CHARACTERS[c].hpMax, state.chars[c].hp + d)); saveState(); render(); }
-function changeRes(c, d) { state.chars[c].res = Math.max(0, Math.min(CHARACTERS[c].resMax, state.chars[c].res + d)); saveState(); render(); }
-function toggleGift(fromId, toId) {
-  if (!state.gifts) state.gifts = {};
-  var k = fromId + '_' + toId;
-  state.gifts[k] = !state.gifts[k];
+function changeHp(c, d) {
+  state.chars[c].hp = Math.max(0, Math.min(CHARACTERS[c].hpMax, state.chars[c].hp + d));
   saveState(); render();
 }
 
-function resetGifts() {
-  state.gifts = {};
+function toggleRes(c, i) {
+  state.chars[c].res = i < state.chars[c].res ? i : i + 1;
   saveState(); render();
 }
-function toggleRes(c, i) { state.chars[c].res = i < state.chars[c].res ? i : i + 1; saveState(); render(); }
+
 function useFeat(c, i) {
   var f = CHARACTERS[c].features[i];
-  if (f.interactive && state.chars[c].res > 0) { state.chars[c].res--; saveState(); }
-  if (f.roll) rollCustom(f.roll, f.title); else render();
+  if (f.interactive && state.chars[c].res > 0) {
+    state.chars[c].res--; saveState();
+  }
+  if (f.roll) rollCustom(f.roll, f.title);
+  else render();
 }
-function changeNpcHp(id, max, d) {
-  if (!state.npcHp) state.npcHp = {};
-  var cur = state.npcHp[id] !== undefined ? state.npcHp[id] : max;
-  state.npcHp[id] = Math.max(0, Math.min(max, cur + d));
-  saveState(); render();
+
+function el(tag, cls, text, css) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  if (css) e.style.cssText = css;
+  return e;
 }
-function rollNpcAtk(npc) {
-  var r = Math.floor(Math.random() * 20) + 1, tot = r + npc.atk;
-  var msg = npc.name + ' (Атака): d20(' + r + ') + ' + npc.atk + ' = ' + tot + ' | Урон: ' + npc.dmg;
-  var time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  state.logs.unshift({ time: time, actor: 'NPC', text: msg });
-  if (state.logs.length > 30) state.logs.pop();
-  saveState(); render();
-}
-function addInit(name, val) {
-  if (!state.initList) state.initList = [];
-  state.initList = state.initList.filter(function(item) { return item.name !== name; });
-  state.initList.push({ name: name, val: Number(val) });
-  state.initList.sort(function(a, b) { return b.val - a.val; });
-  saveState(); render();
-}
-function nextTurn() { if (state.initList && state.initList.length) { state.initTurn = ((state.initTurn || 0) + 1) % state.initList.length; saveState(); render(); } }
-function clearInit() { state.initList = []; state.initTurn = 0; saveState(); render(); }
-function sendTask(text, urgent) { if (text && text.trim()) { state.task = { id: Date.now(), text: text.trim(), urgent: urgent }; lastTaskId = state.task.id; saveState(); applyIncoming(state); } }
-function el(tag, cls, text, css) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; if (css) e.style.cssText = css; return e; }
 function render() {
   var app = document.getElementById('app');
   if (!app) return;
@@ -215,175 +138,6 @@ function render() {
     return;
   }
 
-  if (PAGE_ROLE === 'gm') {
-    var tb = el('div', 'topbar');
-    tb.appendChild(el('div', 'hud-font', 'ПАНЕЛЬ МАСТЕРА // САН-КАСТИЛЬО', 'color:var(--fuchsia);font-size:18px'));
-
-    var rightBtns = el('div', null, null, 'display:flex;gap:8px;flex-wrap:wrap');
-    var cbBtn = el('button', 'mini-btn' + (state.combatMode ? ' dmg' : ''), state.combatMode ? 'БОЕВОЙ РЕЖИМ: ВКЛ' : 'БОЕВОЙ РЕЖИМ: ВЫКЛ', 'padding:6px 14px');
-    cbBtn.onclick = function() { state.combatMode = !state.combatMode; saveState(); render(); };
-
-    var rst = el('button', 'mini-btn dmg', 'СБРОС СЕССИИ', 'padding:6px 14px');
-    rst.onclick = function() {
-      if (confirm('Сбросить HP, ресурсы и лог к стартовым?')) {
-        state.chars = { jules:{hp:15,res:3}, felix:{hp:12,res:4}, rafa:{hp:15,res:3}, connor:{hp:18,res:4} };
-        state.npcHp = { g1:12, g2:12, g3:12, k1:14, k2:14, k3:14, k4:14 };
-        state.initList = []; state.initTurn = 0; state.combatMode = false;
-        state.logs = []; state.felixSignal = false; state.task = null;
-        saveState(); render();
-      }
-    };
-    rightBtns.appendChild(cbBtn); rightBtns.appendChild(rst);
-    var gfBtn = el('button', 'mini-btn', 'СБРОС ПОДАРКОВ', 'padding:6px 14px;outline-color:var(--fuchsia);color:var(--fuchsia)');
-    gfBtn.onclick = resetGifts;
-    rightBtns.appendChild(gfBtn);
-    tb.appendChild(rightBtns);
-    app.appendChild(tb);
-
-    var cont = el('div', 'container');
-
-    if (state.combatMode) {
-      var bar = el('div', 'panel', null, 'margin-bottom:16px;border-color:var(--fuchsia);padding:12px');
-      var iHead = el('div', 'panel-title', null, 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px');
-      iHead.appendChild(el('span', null, 'ОЧЕРЕДЬ ИНИЦИАТИВЫ (БОЕВОЙ РЕЖИМ)'));
-      var iControls = el('div', null, null, 'display:flex;gap:6px;flex-wrap:wrap');
-      var bGuard = el('button', 'mini-btn', '+ ОХРАНА', 'padding:4px 10px');
-      bGuard.onclick = function() { ['Охранник #1','Охранник #2','Охранник #3'].forEach(function(n) { addInit(n, Math.floor(Math.random()*20)+2); }); };
-      var bKlaus = el('button', 'mini-btn', '+ КЛАУС', 'padding:4px 10px');
-      bKlaus.onclick = function() { ['Боевик #1','Боевик #2','Боевик #3','Боевик #4'].forEach(function(n) { addInit(n, Math.floor(Math.random()*20)+3); }); };
-      var bNext = el('button', 'mini-btn', 'СЛЕД. ХОД >>', 'padding:4px 12px;background:var(--gold);color:#000');
-      bNext.onclick = nextTurn;
-      var bClr = el('button', 'mini-btn dmg', 'ОЧИСТИТЬ', 'padding:4px 10px');
-      bClr.onclick = clearInit;
-      iControls.appendChild(bGuard); iControls.appendChild(bKlaus); iControls.appendChild(bNext); iControls.appendChild(bClr);
-      iHead.appendChild(iControls);
-      bar.appendChild(iHead);
-
-      var iRow = el('div', null, null, 'display:flex;gap:8px;flex-wrap:wrap');
-      if (!state.initList || !state.initList.length) {
-        iRow.appendChild(el('span', null, 'Очередь пуста — игроки жмут «Инициатива», или добавь врагов кнопками.', 'color:var(--text-muted);font-size:13px'));
-      } else {
-        state.initList.forEach(function(item, idx) {
-          var active = idx === (state.initTurn || 0);
-          var chip = el('div', null, (active ? '>> ' : '') + item.name + ' [' + item.val + ']',
-            'padding:6px 12px;border:2px solid #000;background:' + (active ? 'var(--gold)' : 'var(--bg-card-alt)') + ';color:' + (active ? '#000' : '#fff') + ';font-family:"Russo One",sans-serif;font-size:13px');
-          iRow.appendChild(chip);
-        });
-      }
-      bar.appendChild(iRow);
-      cont.appendChild(bar);
-    }
-
-    if (state.felixSignal) {
-      cont.appendChild(el('div', 'hud-font', '[!] ТАЙНЫЙ СИГНАЛ ОТ ФЕЛИКСА: ЖУЧОК #2 УСТАНОВЛЕН', 'padding:12px;background:var(--fuchsia-dim);border:3px solid var(--fuchsia);margin-bottom:16px;color:#fff'));
-    }
-
-    var cardsRow = el('div', null, null, 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:18px');
-    Object.values(CHARACTERS).forEach(function(c) {
-      var cst = state.chars[c.id];
-      var card = el('div', 'panel', null, 'border-color:var(--fuchsia)');
-      var head = el('div', 'panel-title', null, 'display:flex;justify-content:space-between;align-items:center');
-      head.appendChild(el('span', null, c.name));
-      head.appendChild(el('span', 'feat-cost passive', 'КД ' + c.ac));
-      card.appendChild(head);
-
-      var hpRow = el('div', null, null, 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px');
-      hpRow.appendChild(el('span', 'hud-font', 'HP: ' + cst.hp + ' / ' + c.hpMax, 'color:var(--lagoon)'));
-      var hpBtns = el('div', null, null, 'display:flex;gap:4px');
-      var hMinus = el('button', 'mini-btn dmg', '-1 HP', 'padding:4px 10px'); hMinus.onclick = function() { changeHp(c.id, -1); };
-      var hPlus = el('button', 'mini-btn', '+1 HP', 'padding:4px 10px'); hPlus.onclick = function() { changeHp(c.id, 1); };
-      hpBtns.appendChild(hMinus); hpBtns.appendChild(hPlus);
-      hpRow.appendChild(hpBtns); card.appendChild(hpRow);
-
-      var resRow = el('div', null, null, 'display:flex;justify-content:space-between;align-items:center;font-size:14px');
-      resRow.appendChild(el('span', 'hud-font', 'РЕСУРС: ' + cst.res + ' / ' + c.resMax, 'color:var(--gold)'));
-      var resBtns = el('div', null, null, 'display:flex;gap:4px');
-      var rMinus = el('button', 'mini-btn dmg', '-1 РЕС', 'padding:4px 8px'); rMinus.onclick = function() { changeRes(c.id, -1); };
-      var rPlus = el('button', 'mini-btn', '+1 РЕС', 'padding:4px 8px'); rPlus.onclick = function() { changeRes(c.id, 1); };
-      resBtns.appendChild(rMinus); resBtns.appendChild(rPlus);
-      resRow.appendChild(resBtns); card.appendChild(resRow);
-      var giftRow = el('div', null, null, 'display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.1);font-size:12px');
-      giftRow.appendChild(el('span', 'hud-font', 'ДАЛ:', 'color:var(--fuchsia)'));
-      var gBtns = el('div', null, null, 'display:flex;gap:5px');
-      Object.values(CHARACTERS).forEach(function(target) {
-        if (target.id === c.id) return;
-        var used = state.gifts && state.gifts[c.id + '_' + target.id];
-        var letter = target.id.charAt(0).toUpperCase();
-        var gb = el('button', 'mini-btn', letter,
-          'padding:3px 10px;font-size:12px;outline-color:var(--fuchsia);' +
-          (used ? 'opacity:0.3;background:#0b0714;color:var(--text-muted)' : 'background:var(--fuchsia);color:#fff'));
-        gb.onclick = function() { toggleGift(c.id, target.id); };
-        gBtns.appendChild(gb);
-      });
-      giftRow.appendChild(gBtns);
-      card.appendChild(giftRow);
-
-      cardsRow.appendChild(card);
-    });
-    cont.appendChild(cardsRow);
-
-    if (typeof GM_NPCS !== 'undefined' && GM_NPCS.length) {
-      var npcPanel = el('div', 'panel', null, 'margin-bottom:18px;border-color:var(--gold)');
-      npcPanel.appendChild(el('div', 'panel-title', 'ПРОТИВНИКИ И NPC'));
-      var npcGrid = el('div', null, null, 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px');
-      GM_NPCS.forEach(function(npc) {
-        var curHp = (state.npcHp && state.npcHp[npc.id] !== undefined) ? state.npcHp[npc.id] : npc.hpMax;
-        var dead = curHp <= 0;
-        var nc = el('div', 'feat-card', null, 'margin-bottom:0;opacity:' + (dead ? '0.45' : '1') + ';border-left-color:' + (dead ? '#555' : 'var(--gold)'));
-        var topRow = el('div', 'feat-top');
-        topRow.appendChild(el('strong', null, npc.name + (dead ? ' [ВЫБЫЛ]' : '')));
-        topRow.appendChild(el('span', 'feat-cost passive', 'КД ' + npc.ac));
-        nc.appendChild(topRow);
-        var midRow = el('div', null, null, 'display:flex;justify-content:space-between;align-items:center;margin:6px 0;font-size:13px');
-        midRow.appendChild(el('span', 'hud-font', 'HP: ' + curHp + ' / ' + npc.hpMax, 'color:' + (dead ? 'var(--text-muted)' : 'var(--fuchsia)')));
-        var btns = el('div', null, null, 'display:flex;gap:4px');
-        var b1 = el('button', 'mini-btn dmg', '-1', 'padding:2px 7px'); b1.onclick = function() { changeNpcHp(npc.id, npc.hpMax, -1); };
-        var b5 = el('button', 'mini-btn dmg', '-5', 'padding:2px 7px'); b5.onclick = function() { changeNpcHp(npc.id, npc.hpMax, -5); };
-        var bp = el('button', 'mini-btn', '+1', 'padding:2px 7px'); bp.onclick = function() { changeNpcHp(npc.id, npc.hpMax, 1); };
-        btns.appendChild(b1); btns.appendChild(b5); btns.appendChild(bp);
-        midRow.appendChild(btns); nc.appendChild(midRow);
-        var atkBtn = el('button', 'mini-btn', 'АТАКА (+' + npc.atk + ' | УРОН ' + npc.dmg + ')', 'width:100%;margin-top:4px;outline-color:var(--gold);color:var(--gold)');
-        atkBtn.onclick = function() { rollNpcAtk(npc); };
-        nc.appendChild(atkBtn);
-        npcGrid.appendChild(nc);
-      });
-      npcPanel.appendChild(npcGrid);
-      cont.appendChild(npcPanel);
-    }
-
-    var bottomGrid = el('div', null, null, 'display:grid;grid-template-columns:1fr 1.2fr;gap:18px');
-    var pTasks = el('div', 'panel');
-    pTasks.appendChild(el('div', 'panel-title', 'ПУШ-ЗАДАЧИ ИГРОКАМ'));
-    var rw = el('div', null, null, 'display:flex;gap:6px;margin-bottom:10px');
-    var ct = el('input', null, null, 'flex:1;padding:8px;background:#0b0714;border:2px solid #000;outline:1px solid var(--lagoon);color:#fff;user-select:text');
-    ct.placeholder = 'Своя задача...';
-    var bOk = el('button', 'mini-btn', 'ОБЫЧН.', 'flex:0 0 70px'); bOk.onclick = function() { sendTask(ct.value, false); ct.value = ''; };
-    var bUr = el('button', 'mini-btn dmg', 'ТРЕВОГА', 'flex:0 0 75px'); bUr.onclick = function() { sendTask(ct.value, true); ct.value = ''; };
-    rw.appendChild(ct); rw.appendChild(bOk); rw.appendChild(bUr); pTasks.appendChild(rw);
-
-    GM_PRESET_TASKS.forEach(function(x) {
-      var b = el('button', 'gm-task-btn' + (x.urgent ? ' urgent' : ''), (x.urgent ? '[!] ' : '') + x.text);
-      b.onclick = function() { sendTask(x.text, x.urgent); };
-      pTasks.appendChild(b);
-    });
-    pTasks.appendChild(el('div', 'panel-title', 'КУБЫ МАСТЕРА', 'margin-top:14px'));
-    var fd = el('div', 'free-dice');
-['1d4','1d6','1d8','1d10','1d12','1d20','1d100'].forEach(function(d) {
-var dc = el('button', 'die-chip', d); dc.onclick = function() { rollCustom(d, 'Мастер'); };
-fd.appendChild(dc);
-});
-pTasks.appendChild(fd); bottomGrid.appendChild(pTasks);
-var pLogs = el('div', 'panel', null, 'max-height:620px;overflow-y:auto');
-pLogs.appendChild(el('div', 'panel-title', 'ИСТОРИЯ БРОСКОВ'));
-if (!state.logs.length) pLogs.appendChild(el('p', null, 'Пока никто не бросал кубы.', 'color:var(--text-muted);font-size:14px'));
-state.logs.forEach(function(l) {
-pLogs.appendChild(el('div', 'log-entry', '[' + l.time + '] ' + l.actor + ': ' + l.text));
-});
-bottomGrid.appendChild(pLogs);
-cont.appendChild(bottomGrid);
-app.appendChild(cont);
-return;
-}
   var ch = CHARACTERS[PAGE_ROLE], st = state.chars[PAGE_ROLE];
   var hpPct = Math.round((st.hp / ch.hpMax) * 100), dexMod = ch.stats[1].mod;
 
@@ -401,17 +155,6 @@ return;
   top.appendChild(tabs);
   top.appendChild(el('div', 'hud-font', 'САН-КАСТИЛЬО // ' + ch.name, 'color:var(--gold);font-size:14px'));
   app.appendChild(top);
-
-  if (state.combatMode && state.initList && state.initList.length) {
-    var cbar = el('div', null, null, 'background:#0f0a1c;border-bottom:3px solid var(--fuchsia);padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap');
-    cbar.appendChild(el('span', 'hud-font', 'ОЧЕРЕДЬ БОЯ:', 'color:var(--fuchsia);font-size:13px'));
-    state.initList.forEach(function(item, idx) {
-      var isTurn = idx === (state.initTurn || 0);
-      cbar.appendChild(el('span', null, (isTurn ? '>> ' : '') + item.name + ' (' + item.val + ')',
-        'padding:5px 12px;border:2px solid #000;font-family:"Russo One",sans-serif;font-size:12px;background:' + (isTurn ? 'var(--gold)' : 'var(--bg-card-alt)') + ';color:' + (isTurn ? '#000' : '#fff')));
-    });
-    app.appendChild(cbar);
-  }
 
   var cont = el('div', 'container');
   if (activeTab === 'team') {
@@ -563,6 +306,6 @@ window.addEventListener('DOMContentLoaded', function() {
   ctx.beginPath(); ctx.moveTo(2, 2); ctx.lineTo(23, 11); ctx.lineTo(13, 14); ctx.lineTo(10, 24); ctx.closePath();
   ctx.fillStyle = '#00e5ff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#000000'; ctx.stroke();
   var st = document.createElement('style');
-  st.textContent = 'html,body,button,a,input,.roll-row,.feat-card,.res-dot,.die-chip,.mode-btn,.tab-btn,.mini-btn,.gm-task-btn,.dice-overlay{cursor:url(' + c.toDataURL() + ') 2 2,auto!important}';
+  st.textContent = 'html,body,button,a,input,.roll-row,.feat-card,.res-dot,.die-chip,.mode-btn,.tab-btn,.mini-btn,.dice-overlay{cursor:url(' + c.toDataURL() + ') 2 2,auto!important}';
   document.head.appendChild(st);
 })();
