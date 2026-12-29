@@ -1,1 +1,29 @@
-.
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAN CASTILLO // TERMINAL</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>var PAGE_ROLE = 'rafa';</script>
+</head>
+<body>
+  <div id="missionToast" class="mission-toast">
+    <div id="missionTag" class="mission-tag">ЗАДАНИЕ ОБНОВЛЕНО</div>
+    <div id="missionText" class="mission-text">...</div>
+  </div>
+  <div id="diceOverlay" class="dice-overlay" onclick="this.classList.remove('show')">
+    <div class="poly-wrap">
+      <svg id="polySvg" class="poly-svg" viewBox="0 0 100 100">
+        <polygon points="50,4 93,27 93,73 50,96 7,73 7,27" fill="rgba(20,14,36,0.94)" stroke="#00e5ff" stroke-width="3"/>
+        <polygon points="50,18 80,35 80,65 50,82 20,65 20,35" fill="none" stroke="#ff1e8a" stroke-width="1.5"/>
+      </svg>
+      <div id="polyNumber" class="poly-number">20</div>
+    </div>
+    <div id="diceCaption" class="dice-caption">d20</div>
+  </div>
+  <div id="app"></div>
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+</body>
+</html>
