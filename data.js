@@ -10,7 +10,7 @@ const PASSWORDS = {
 
 const CHARACTERS = {
   jules: {
-    id: 'jules', name: 'Джулиан Мерсер', archetype: 'ФЕЙС // АМЕРИКАНЕЦ', art: 'jules.png',
+    id: 'jules', name: 'Джулиан Мерсер', archetype: 'ФЕЙС // АМЕРИКАНЕЦ', art: 'jules.jpg',
     hpMax: 15, ac: 12, atk: 4, dmg: 6, resMax: 3,
     stats: [
       {key:'СИЛ',val:2,mod:-1}, {key:'ЛОВ',val:3,mod:1}, {key:'ТЕЛ',val:3,mod:1},
@@ -32,7 +32,7 @@ const CHARACTERS = {
     publicSummary: 'Американец. Лицо команды, мастер переговоров, внедрения и красивых легенд.'
   },
   felix: {
-    id: 'felix', name: 'Феликс Вега', archetype: 'ХАКЕР // АНГЛИЧАНИН', art: 'felix.png',
+    id: 'felix', name: 'Феликс Вега', archetype: 'ХАКЕР // АНГЛИЧАНИН', art: 'felix.jpg',
     hpMax: 12, ac: 14, atk: 3, dmg: 6, resMax: 4,
     stats: [
       {key:'СИЛ',val:2,mod:-1}, {key:'ЛОВ',val:3,mod:1}, {key:'ТЕЛ',val:2,mod:-1},
@@ -64,7 +64,7 @@ const CHARACTERS = {
     }
   },
   rafa: {
-    id: 'rafa', name: 'Рафаэль Сория', archetype: 'ПОДРЫВНИК // ХАЙАЛИА, ФЛОРИДА', art: 'rafa.png',
+    id: 'rafa', name: 'Рафаэль Сория', archetype: 'ПОДРЫВНИК // ХАЙАЛИА, ФЛОРИДА', art: 'rafa.jpg',
     hpMax: 15, ac: 14, atk: 4, dmg: 6, resMax: 3,
     stats: [
       {key:'СИЛ',val:3,mod:1}, {key:'ЛОВ',val:4,mod:2}, {key:'ТЕЛ',val:3,mod:1},
@@ -86,7 +86,7 @@ const CHARACTERS = {
     publicSummary: 'Кубино-американец из Хайалиа. Бывший кальянщик и мастер на все руки.'
   },
   connor: {
-    id: 'connor', name: 'Коннор Уолш', archetype: 'ГАНСЛИНГЕР // СПЕЦНАЗ В ОТСТАВКЕ', art: 'connor.png',
+    id: 'connor', name: 'Коннор Уолш', archetype: 'ГАНСЛИНГЕР // СПЕЦНАЗ В ОТСТАВКЕ', art: 'connor.jpg',
     hpMax: 18, ac: 15, atk: 5, dmg: 8, resMax: 4,
     stats: [
       {key:'СИЛ',val:5,mod:3}, {key:'ЛОВ',val:5,mod:3}, {key:'ТЕЛ',val:5,mod:3},
