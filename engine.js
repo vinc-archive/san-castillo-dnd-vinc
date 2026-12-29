@@ -56,7 +56,6 @@ function loadState() {
       isFirstLoad = false;
     })
     .catch(function() { isFirstLoad = false; });
-}
   }
 function applyIncoming(inc) {
   state = Object.assign({}, state, inc);
