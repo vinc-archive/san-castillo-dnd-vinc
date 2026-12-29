@@ -378,10 +378,11 @@ cursor: pointer;
 .gm-task-btn.urgent { outline-color: var(--fuchsia); color: #ffd6e9; }
 .gm-task-btn.urgent:hover { background: var(--fuchsia); color: #fff; }
 .log-entry { padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 13px; }
-body {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpolygon points='2,2 23,11 13,14 10,24' fill='%2300e5ff' stroke='%23000000' stroke-width='2.5' stroke-linejoin='miter'/%3E%3C/svg%3E") 2 2, auto;
+
+html, body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpolygon points='2,2 23,11 13,14 10,24' fill='%2300e5ff' stroke='%23000000' stroke-width='2.5' stroke-linejoin='miter'/%3E%3C/svg%3E") 2 2, auto !important;
 }
 
-button, a, .roll-row, .feat-card.interactive, .res-dot, .die-chip, .mode-btn, .tab-btn, .mini-btn, .gm-task-btn {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpolygon points='2,2 23,11 13,14 10,24' fill='%23ffd166' stroke='%23000000' stroke-width='2.5' stroke-linejoin='miter'/%3E%3C/svg%3E") 2 2, pointer;
+button, a, input, .roll-row, .feat-card.interactive, .res-dot, .die-chip, .mode-btn, .tab-btn, .mini-btn, .gm-task-btn, .dice-overlay {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpolygon points='2,2 23,11 13,14 10,24' fill='%23ffd166' stroke='%23000000' stroke-width='2.5' stroke-linejoin='miter'/%3E%3C/svg%3E") 2 2, pointer !important;
 }
