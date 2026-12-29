@@ -293,7 +293,11 @@ body {
 .feat-card.interactive:hover { background: #291847; }
 .feat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-family: 'Russo One', sans-serif; font-size: 13px; }
 .feat-cost { font-size: 11px; padding: 2px 8px; background: var(--fuchsia); color: #fff; }
-.feat-cost.passive { background: var(--lagoon); color: #000; }
+.feat-cost.passive {
+  background: var(--lagoon);
+  color: #000;
+  text-shadow: none;
+}
 .feat-desc { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
 
 .gear-list { list-style: none; font-size: 13px; color: var(--text-muted); }
