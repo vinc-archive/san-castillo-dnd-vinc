@@ -234,6 +234,9 @@ function render() {
       }
     };
     rightBtns.appendChild(cbBtn); rightBtns.appendChild(rst);
+    var gfBtn = el('button', 'mini-btn', 'СБРОС ПОДАРКОВ', 'padding:6px 14px;outline-color:var(--fuchsia);color:var(--fuchsia)');
+    gfBtn.onclick = resetGifts;
+    rightBtns.appendChild(gfBtn);
     tb.appendChild(rightBtns);
     app.appendChild(tb);
 
@@ -299,6 +302,21 @@ function render() {
       var rPlus = el('button', 'mini-btn', '+1 РЕС', 'padding:4px 8px'); rPlus.onclick = function() { changeRes(c.id, 1); };
       resBtns.appendChild(rMinus); resBtns.appendChild(rPlus);
       resRow.appendChild(resBtns); card.appendChild(resRow);
+      var giftRow = el('div', null, null, 'display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.1);font-size:12px');
+      giftRow.appendChild(el('span', 'hud-font', 'ДАЛ:', 'color:var(--fuchsia)'));
+      var gBtns = el('div', null, null, 'display:flex;gap:5px');
+      Object.values(CHARACTERS).forEach(function(target) {
+        if (target.id === c.id) return;
+        var used = state.gifts && state.gifts[c.id + '_' + target.id];
+        var letter = target.id.charAt(0).toUpperCase();
+        var gb = el('button', 'mini-btn', letter,
+          'padding:3px 10px;font-size:12px;outline-color:var(--fuchsia);' +
+          (used ? 'opacity:0.3;background:#0b0714;color:var(--text-muted)' : 'background:var(--fuchsia);color:#fff'));
+        gb.onclick = function() { toggleGift(c.id, target.id); };
+        gBtns.appendChild(gb);
+      });
+      giftRow.appendChild(gBtns);
+      card.appendChild(giftRow);
 
       cardsRow.appendChild(card);
     });
