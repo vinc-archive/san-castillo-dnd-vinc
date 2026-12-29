@@ -35,46 +35,17 @@ function checkUnlock() {
     err.textContent = 'НЕВЕРНЫЙ КОД ДОСТУПА';
   }
 }
-var ROOM = "sancastillo_vinc_2010";
-var NTFY_URL = "https://ntfy." + "sh/" + ROOM;
 
 function saveState() {
   localStorage.setItem('sc_gta_state', JSON.stringify(state));
-  if (state.lastRoll) {
-    fetch(NTFY_URL, { method: 'POST', body: JSON.stringify(state.lastRoll) }).catch(function() {});
-  }
 }
 
 function loadState() {
   var raw = localStorage.getItem('sc_gta_state');
-  if (raw) {
-    state = Object.assign({}, state, JSON.parse(raw));
-    if (state.lastRoll) { lastRollId = state.lastRoll.id; lastRollText = state.lastRoll.caption; }
-  }
-  isFirstLoad = false;
+  if (raw) applyIncoming(JSON.parse(raw));
+  else isFirstLoad = false;
 }
 
-if (typeof EventSource !== 'undefined') {
-  var es = new EventSource(NTFY_URL + "/sse");
-  es.onmessage = function(e) {
-    try {
-      var d = JSON.parse(e.data);
-      if (!d.message) return;
-      var r = JSON.parse(d.message);
-      if (r && r.id && r.id !== lastRollId) {
-        lastRollId = r.id;
-        state.lastRoll = r;
-        var parts = r.caption.split('] ');
-        var act = parts[0] ? parts[0].replace('[', '') : 'ИГРОК';
-        var txt = parts[1] || r.caption;
-        state.logs.unshift({ time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), actor: act, text: txt });
-        if (state.logs.length > 30) state.logs.pop();
-        if (unlocked) showDice(r.val, r.caption, r.is20, r.is1);
-        else render();
-      }
-    } catch (err) {}
-  };
-}
 function applyIncoming(inc) {
   state = Object.assign({}, state, inc);
   if (isFirstLoad) {
@@ -106,7 +77,6 @@ function applyIncoming(inc) {
 }
 
 window.addEventListener('storage', function(e) { if (e.key === 'sc_gta_state') loadState(); });
-setInterval(loadState, 2000);
 
 function broadcastRoll(val, caption, is20, is1) {
   var actor = CHARACTERS[PAGE_ROLE] ? CHARACTERS[PAGE_ROLE].name.split(' ')[0] : 'МАСТЕР';
@@ -366,27 +336,24 @@ function render() {
       b.onclick = function() { sendTask(x.text, x.urgent); };
       pTasks.appendChild(b);
     });
-
     pTasks.appendChild(el('div', 'panel-title', 'КУБЫ МАСТЕРА', 'margin-top:14px'));
     var fd = el('div', 'free-dice');
-    ['1d4','1d6','1d8','1d10','1d12','1d20','1d100'].forEach(function(d) {
-      var dc = el('button', 'die-chip', d); dc.onclick = function() { rollCustom(d, 'Мастер'); };
-      fd.appendChild(dc);
-    });
-    pTasks.appendChild(fd); bottomGrid.appendChild(pTasks);
-
-    var pLogs = el('div', 'panel', null, 'max-height:620px;overflow-y:auto');
-    pLogs.appendChild(el('div', 'panel-title', 'ИСТОРИЯ БРОСКОВ'));
-    if (!state.logs.length) pLogs.appendChild(el('p', null, 'Пока никто не бросал кубы.', 'color:var(--text-muted);font-size:14px'));
-    state.logs.forEach(function(l) {
-      pLogs.appendChild(el('div', 'log-entry', '[' + l.time + '] ' + l.actor + ': ' + l.text));
-    });
-    bottomGrid.appendChild(pLogs);
-    cont.appendChild(bottomGrid);
-    app.appendChild(cont);
-    return;
-  }
-
+['1d4','1d6','1d8','1d10','1d12','1d20','1d100'].forEach(function(d) {
+var dc = el('button', 'die-chip', d); dc.onclick = function() { rollCustom(d, 'Мастер'); };
+fd.appendChild(dc);
+});
+pTasks.appendChild(fd); bottomGrid.appendChild(pTasks);
+var pLogs = el('div', 'panel', null, 'max-height:620px;overflow-y:auto');
+pLogs.appendChild(el('div', 'panel-title', 'ИСТОРИЯ БРОСКОВ'));
+if (!state.logs.length) pLogs.appendChild(el('p', null, 'Пока никто не бросал кубы.', 'color:var(--text-muted);font-size:14px'));
+state.logs.forEach(function(l) {
+pLogs.appendChild(el('div', 'log-entry', '[' + l.time + '] ' + l.actor + ': ' + l.text));
+});
+bottomGrid.appendChild(pLogs);
+cont.appendChild(bottomGrid);
+app.appendChild(cont);
+return;
+}
   var ch = CHARACTERS[PAGE_ROLE], st = state.chars[PAGE_ROLE];
   var hpPct = Math.round((st.hp / ch.hpMax) * 100), dexMod = ch.stats[1].mod;
 
@@ -561,18 +528,11 @@ window.addEventListener('DOMContentLoaded', function() {
 });
 
 (function() {
-  var c = document.createElement('canvas');
-  c.width = 26; c.height = 26;
+  var c = document.createElement('canvas'); c.width = 26; c.height = 26;
   var ctx = c.getContext('2d');
-  ctx.beginPath();
-  ctx.moveTo(2, 2); ctx.lineTo(23, 11); ctx.lineTo(13, 14); ctx.lineTo(10, 24);
-  ctx.closePath();
-  ctx.fillStyle = '#00e5ff';
-  ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = '#000000';
-  ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(2, 2); ctx.lineTo(23, 11); ctx.lineTo(13, 14); ctx.lineTo(10, 24); ctx.closePath();
+  ctx.fillStyle = '#00e5ff'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#000000'; ctx.stroke();
   var st = document.createElement('style');
-    st.textContent = 'html,body,button,a,input,.roll-row,.feat-card,.res-dot,.die-chip,.mode-btn,.tab-btn,.mini-btn,.gm-task-btn,.dice-overlay{cursor:url(' + c.toDataURL() + ') 2 2,auto!important}';
+  st.textContent = 'html,body,button,a,input,.roll-row,.feat-card,.res-dot,.die-chip,.mode-btn,.tab-btn,.mini-btn,.gm-task-btn,.dice-overlay{cursor:url(' + c.toDataURL() + ') 2 2,auto!important}';
   document.head.appendChild(st);
 })();
