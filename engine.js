@@ -35,28 +35,46 @@ function checkUnlock() {
     err.textContent = 'НЕВЕРНЫЙ КОД ДОСТУПА';
   }
 }
-
 var ROOM = "sancastillo_vinc_2010";
 var NTFY_URL = "https://ntfy." + "sh/" + ROOM;
 
 function saveState() {
   localStorage.setItem('sc_gta_state', JSON.stringify(state));
-  fetch(NTFY_URL, { method: 'POST', body: JSON.stringify(state) }).catch(function() {});
+  if (state.lastRoll) {
+    fetch(NTFY_URL, { method: 'POST', body: JSON.stringify(state.lastRoll) }).catch(function() {});
+  }
 }
 
 function loadState() {
-  fetch(NTFY_URL + "/json?poll=1&since=30m")
-    .then(function(r) { return r.text(); })
-    .then(function(txt) {
-      var lines = txt.trim().split('\n');
-      for (var i = lines.length - 1; i >= 0; i--) {
-        var obj = JSON.parse(lines[i]);
-        if (obj.message) { applyIncoming(JSON.parse(obj.message)); return; }
-      }
-      isFirstLoad = false;
-    })
-    .catch(function() { isFirstLoad = false; });
+  var raw = localStorage.getItem('sc_gta_state');
+  if (raw) {
+    state = Object.assign({}, state, JSON.parse(raw));
+    if (state.lastRoll) { lastRollId = state.lastRoll.id; lastRollText = state.lastRoll.caption; }
   }
+  isFirstLoad = false;
+}
+
+if (typeof EventSource !== 'undefined') {
+  var es = new EventSource(NTFY_URL + "/sse");
+  es.onmessage = function(e) {
+    try {
+      var d = JSON.parse(e.data);
+      if (!d.message) return;
+      var r = JSON.parse(d.message);
+      if (r && r.id && r.id !== lastRollId) {
+        lastRollId = r.id;
+        state.lastRoll = r;
+        var parts = r.caption.split('] ');
+        var act = parts[0] ? parts[0].replace('[', '') : 'ИГРОК';
+        var txt = parts[1] || r.caption;
+        state.logs.unshift({ time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), actor: act, text: txt });
+        if (state.logs.length > 30) state.logs.pop();
+        if (unlocked) showDice(r.val, r.caption, r.is20, r.is1);
+        else render();
+      }
+    } catch (err) {}
+  };
+}
 function applyIncoming(inc) {
   state = Object.assign({}, state, inc);
   if (isFirstLoad) {
