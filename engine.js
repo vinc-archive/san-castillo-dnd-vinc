@@ -36,25 +36,27 @@ function checkUnlock() {
   }
 }
 
+var BLOB_ID = "01a2c3ea-9025-7beb-ba9d-ed203e2f109b";
+var BLOB_URL = "https://jsonblob." + "com/api/jsonBlob/" + BLOB_ID;
+
 function saveState() {
   localStorage.setItem('sc_gta_state', JSON.stringify(state));
-  if (FIREBASE_DB_URL) {
-    fetch(FIREBASE_DB_URL + '/session.json', { method: 'PUT', body: JSON.stringify(state) }).catch(function() {});
-  }
+  fetch(BLOB_URL, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(state)
+  }).catch(function() {});
 }
 
 function loadState() {
-  if (FIREBASE_DB_URL) {
-    fetch(FIREBASE_DB_URL + '/session.json').then(function(r) { return r.json(); }).then(function(inc) {
-      if (inc) applyIncoming(inc);
+  fetch(BLOB_URL, { headers: { 'Accept': 'application/json' } })
+    .then(function(r) { return r.json(); })
+    .then(function(inc) {
+      if (inc && inc.chars) applyIncoming(inc);
       else isFirstLoad = false;
-    }).catch(function() { isFirstLoad = false; });
-  } else {
-    var raw = localStorage.getItem('sc_gta_state');
-    if (raw) applyIncoming(JSON.parse(raw));
-    else isFirstLoad = false;
+    })
+    .catch(function() { isFirstLoad = false; });
   }
-}
 function applyIncoming(inc) {
   state = Object.assign({}, state, inc);
   if (isFirstLoad) {
@@ -86,7 +88,7 @@ function applyIncoming(inc) {
 }
 
 window.addEventListener('storage', function(e) { if (e.key === 'sc_gta_state') loadState(); });
-if (FIREBASE_DB_URL) setInterval(loadState, 1500);
+setInterval(loadState, 2000);
 
 function broadcastRoll(val, caption, is20, is1) {
   var actor = CHARACTERS[PAGE_ROLE] ? CHARACTERS[PAGE_ROLE].name.split(' ')[0] : 'МАСТЕР';
