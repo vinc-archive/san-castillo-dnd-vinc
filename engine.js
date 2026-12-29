@@ -20,6 +20,7 @@ var state = {
   task: null,
   lastRoll: null,
   felixSignal: false,
+  gifts: {},
   logs: []
 };
 
@@ -152,6 +153,17 @@ function showDice(val, caption, is20, is1) {
 
 function changeHp(c, d) { state.chars[c].hp = Math.max(0, Math.min(CHARACTERS[c].hpMax, state.chars[c].hp + d)); saveState(); render(); }
 function changeRes(c, d) { state.chars[c].res = Math.max(0, Math.min(CHARACTERS[c].resMax, state.chars[c].res + d)); saveState(); render(); }
+function toggleGift(fromId, toId) {
+  if (!state.gifts) state.gifts = {};
+  var k = fromId + '_' + toId;
+  state.gifts[k] = !state.gifts[k];
+  saveState(); render();
+}
+
+function resetGifts() {
+  state.gifts = {};
+  saveState(); render();
+}
 function toggleRes(c, i) { state.chars[c].res = i < state.chars[c].res ? i : i + 1; saveState(); render(); }
 function useFeat(c, i) {
   var f = CHARACTERS[c].features[i];
