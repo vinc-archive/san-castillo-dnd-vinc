@@ -1,5 +1,4 @@
 const FIREBASE_DB_URL = "";
-
 const PASSWORDS = {
   jules: "JULES2010",
   felix: "VEGAS2010",
@@ -7,7 +6,6 @@ const PASSWORDS = {
   connor:"KON2010",
   gm:    "KLAUSBOSS"
 };
-
 const CHARACTERS = {
   jules: {
     id: 'jules', name: 'Джулиан «Джулс» Мерсер', archetype: 'ФЕЙС // АМЕРИКАНЕЦ', art: 'jules.png',
@@ -108,7 +106,6 @@ const CHARACTERS = {
     publicSummary: 'Бывший спецназовец. Силовое прикрытие и страховка.'
   }
 };
-
 const GM_PRESET_TASKS = [
   {urgent:false,text:'Получите обещанный чек от соседа Брэда за окна'},
   {urgent:false,text:'«Успокойте» гудящую трансформаторную будку'},
