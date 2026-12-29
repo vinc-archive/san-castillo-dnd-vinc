@@ -553,6 +553,6 @@ window.addEventListener('DOMContentLoaded', function() {
   ctx.strokeStyle = '#000000';
   ctx.stroke();
   var st = document.createElement('style');
-  st.textContent = 'html,body,button,a,input,.roll-row,.feat-card,.res-dot,.die-chip,.mode-btn,.tab-btn,.mini-btn,.gm-task-btn{cursor:url(' + c.toDataURL() + ') 2 2,auto!important}';
+    st.textContent = 'html,body,button,a,input,.roll-row,.feat-card,.res-dot,.die-chip,.mode-btn,.tab-btn,.mini-btn,.gm-task-btn,.dice-overlay{cursor:url(' + c.toDataURL() + ') 2 2,auto!important}';
   document.head.appendChild(st);
 })();
