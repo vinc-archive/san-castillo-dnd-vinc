@@ -1,8 +1,8 @@
 var activeTab = 'sheet';
 var rollMode = 'normal';
 var lastRollText = 'Нажми на характеристику или навык.';
-var lastTaskId = null;
-var lastRollId = null;
+var lastTaskId = sessionStorage.getItem('sc_last_task');
+var lastRollId = sessionStorage.getItem('sc_last_roll');
 var unlocked = false;
 
 var state = {
