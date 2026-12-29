@@ -36,26 +36,27 @@ function checkUnlock() {
   }
 }
 
-var BLOB_ID = "01a2c3ea-9025-7beb-ba9d-ed203e2f109b";
-var BLOB_URL = "https://jsonblob." + "com/api/jsonBlob/" + BLOB_ID;
+var ROOM = "sancastillo_vinc_2010";
+var NTFY_URL = "https://ntfy." + "sh/" + ROOM;
 
 function saveState() {
   localStorage.setItem('sc_gta_state', JSON.stringify(state));
-  fetch(BLOB_URL, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify(state)
-  }).catch(function() {});
+  fetch(NTFY_URL, { method: 'POST', body: JSON.stringify(state) }).catch(function() {});
 }
 
 function loadState() {
-  fetch(BLOB_URL, { headers: { 'Accept': 'application/json' } })
-    .then(function(r) { return r.json(); })
-    .then(function(inc) {
-      if (inc && inc.chars) applyIncoming(inc);
-      else isFirstLoad = false;
+  fetch(NTFY_URL + "/json?poll=1&since=30m")
+    .then(function(r) { return r.text(); })
+    .then(function(txt) {
+      var lines = txt.trim().split('\n');
+      for (var i = lines.length - 1; i >= 0; i--) {
+        var obj = JSON.parse(lines[i]);
+        if (obj.message) { applyIncoming(JSON.parse(obj.message)); return; }
+      }
+      isFirstLoad = false;
     })
     .catch(function() { isFirstLoad = false; });
+}
   }
 function applyIncoming(inc) {
   state = Object.assign({}, state, inc);
