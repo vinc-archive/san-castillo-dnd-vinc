@@ -51,8 +51,9 @@ function loadState() {
 
 function applyIncoming(inc) {
   state = Object.assign({}, state, inc);
-  if (unlocked && state.task && state.task.id !== lastTaskId) {
-    lastTaskId = state.task.id;
+  if (unlocked && state.task && String(state.task.id) !== String(lastTaskId)) {
+    lastTaskId = String(state.task.id);
+    sessionStorage.setItem('sc_last_task', lastTaskId);
     var t = document.getElementById('missionToast');
     if (t) {
       t.classList.toggle('urgent', !!state.task.urgent);
@@ -62,8 +63,9 @@ function applyIncoming(inc) {
       setTimeout(function() { t.classList.remove('visible'); }, 6000);
     }
   }
-  if (unlocked && state.lastRoll && state.lastRoll.id !== lastRollId) {
-    lastRollId = state.lastRoll.id;
+  if (unlocked && state.lastRoll && String(state.lastRoll.id) !== String(lastRollId)) {
+    lastRollId = String(state.lastRoll.id);
+    sessionStorage.setItem('sc_last_roll', lastRollId);
     showDice(state.lastRoll.val, state.lastRoll.caption, state.lastRoll.is20, state.lastRoll.is1);
   }
   render();
