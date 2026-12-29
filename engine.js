@@ -539,3 +539,20 @@ window.addEventListener('DOMContentLoaded', function() {
   loadState();
   render();
 });
+
+(function() {
+  var c = document.createElement('canvas');
+  c.width = 26; c.height = 26;
+  var ctx = c.getContext('2d');
+  ctx.beginPath();
+  ctx.moveTo(2, 2); ctx.lineTo(23, 11); ctx.lineTo(13, 14); ctx.lineTo(10, 24);
+  ctx.closePath();
+  ctx.fillStyle = '#00e5ff';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#000000';
+  ctx.stroke();
+  var st = document.createElement('style');
+  st.textContent = 'html,body,button,a,input,.roll-row,.feat-card,.res-dot,.die-chip,.mode-btn,.tab-btn,.mini-btn,.gm-task-btn{cursor:url(' + c.toDataURL() + ') 2 2,auto!important}';
+  document.head.appendChild(st);
+})();
