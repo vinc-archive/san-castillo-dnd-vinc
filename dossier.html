@@ -351,53 +351,63 @@ gear: [
 ];
 let selectedIndex = 0;
 function renderCards() {
-const grid = document.getElementById("cardsGrid");
-grid.innerHTML = "";
-CREW.forEach((char, idx) => {
-const card = document.createElement("div");
-card.className = "card";
-card.innerHTML = `
-
-👤 ${char.player}
-${char.alias}
-${char.name}
-${char.role}
-${char.pitch}
-${char.tags.map(t => <span class="tag">${t}</span>).join("")}
-Открыть досье
-
-`;
-card.onclick = () => openModal(idx);
-grid.appendChild(card);
-});
+  const grid = document.getElementById("cardsGrid");
+  grid.innerHTML = "";
+  CREW.forEach((char, idx) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div>
+        <div class="player-tag">👤 ${char.player}</div>
+        <div class="alias">${char.alias}</div>
+        <div class="name">${char.name}</div>
+        <div class="role">${char.role}</div>
+        <p class="pitch">${char.pitch}</p>
+      </div>
+      <div>
+        <div class="tags">${char.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+        <button class="btn-open">Открыть досье</button>
+      </div>
+    `;
+    card.onclick = () => openModal(idx);
+    grid.appendChild(card);
+  });
 }
+
 function openModal(idx) {
-selectedIndex = idx;
-const c = CREW[idx];
-document.getElementById("mPlayer").textContent = "👤 " + c.player;
-document.getElementById("mAlias").textContent = c.alias;
-document.getElementById("mName").textContent = c.name;
-document.getElementById("mRole").textContent = c.role;
-document.getElementById("mQuote").textContent = c.quote;
-document.getElementById("mBio").textContent = c.bio;
-document.getElementById("mSkills").innerHTML = c.skills.map(s => <li>${s}</li>).join("");
-document.getElementById("mGear").innerHTML = c.gear.map(g => <li>${g}</li>).join("");
-document.getElementById("playerInput").value = "";
-document.getElementById("modalBackdrop").classList.add("active");
+  selectedIndex = idx;
+  const c = CREW[idx];
+  document.getElementById("mPlayer").textContent = "👤 " + c.player;
+  document.getElementById("mAlias").textContent = c.alias;
+  document.getElementById("mName").textContent = c.name;
+  document.getElementById("mRole").textContent = c.role;
+  document.getElementById("mQuote").textContent = c.quote;
+  document.getElementById("mBio").textContent = c.bio;
+  document.getElementById("mSkills").innerHTML = c.skills.map(s => `<li>${s}</li>`).join("");
+  document.getElementById("mGear").innerHTML = c.gear.map(g => `<li>${g}</li>`).join("");
+  document.getElementById("playerInput").value = "";
+  document.getElementById("modalBackdrop").classList.add("active");
 }
+
 document.getElementById("closeModal").onclick = () => {
-document.getElementById("modalBackdrop").classList.remove("active");
+  document.getElementById("modalBackdrop").classList.remove("active");
 };
 document.getElementById("modalBackdrop").onclick = (e) => {
-if (e.target.id === "modalBackdrop") {
-document.getElementById("modalBackdrop").classList.remove("active");
-}
+  if (e.target.id === "modalBackdrop") {
+    document.getElementById("modalBackdrop").classList.remove("active");
+  }
 };
 document.getElementById("savePlayerBtn").onclick = () => {
-const val = document.getElementById("playerInput").value.trim();
-if (!val) return;
-CREW[selectedIndex].player = "Игрок: " + val;
-document.getElementById("mPlayer").textContent = "👤 " + CREW[selectedIndex].player;
+  const val = document.getElementById("playerInput").value.trim();
+  if (!val) return;
+  CREW[selectedIndex].player = "Игрок: " + val;
+  document.getElementById("mPlayer").textContent = "👤 " + CREW[selectedIndex].player;
+  renderCards();
+};
+
 renderCards();
+</script>
+</body>
+</html>
 };
 renderCards();
