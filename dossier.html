@@ -180,6 +180,7 @@
 
   <div class="grid" id="cardsGrid"></div>
 </div>
+  
 <script>
 const CREW = [
   {
@@ -260,7 +261,6 @@ function el(tag, className, text) {
   if (text) node.textContent = text;
   return node;
 }
-
 const grid = document.getElementById("cardsGrid");
 
 CREW.forEach(c => {
