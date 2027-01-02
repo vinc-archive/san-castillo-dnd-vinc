@@ -3,33 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Каталог банды</title>
+<title>NICE LITTLE HEIST — Досье банды</title>
 <style>
   :root {
-    --bg: #0b0d12;
-    --card: #131722;
-    --card-hover: #191f2e;
-    --border: #262e42;
+    --bg: #090b10;
+    --card: #11151f;
+    --border: #2a3347;
     --neon-pink: #ff2a85;
     --neon-cyan: #00f0ff;
     --neon-gold: #ffc800;
     --text: #e6eaf2;
     --muted: #8b95ad;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0 !important; }
   body {
-    background: radial-gradient(circle at top, #171d2e 0%, var(--bg) 65%);
+    background: var(--bg);
     color: var(--text);
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     min-height: 100vh;
-    padding: 32px 20px 60px;
+    padding: 28px 18px 60px;
   }
-  .container { max-width: 1120px; margin: 0 auto; }
+  .container { max-width: 1400px; margin: 0 auto; }
   header {
     text-align: center;
-    margin-bottom: 36px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 24px;
+    margin-bottom: 32px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 22px;
   }
   .badge {
     display: inline-block;
@@ -37,213 +36,136 @@
     letter-spacing: 2px;
     text-transform: uppercase;
     color: var(--neon-cyan);
-    border: 1px solid rgba(0, 240, 255, 0.35);
+    border: 1px solid var(--neon-cyan);
     padding: 4px 12px;
-    border-radius: 999px;
     margin-bottom: 12px;
     background: rgba(0, 240, 255, 0.06);
   }
   h1 {
-    font-size: clamp(26px, 4vw, 40px);
-    letter-spacing: 1px;
+    font-size: clamp(24px, 3.5vw, 38px);
+    letter-spacing: 1.5px;
     text-transform: uppercase;
     margin-bottom: 8px;
   }
   h1 span { color: var(--neon-pink); }
   .subtitle {
     color: var(--muted);
-    font-size: 15px;
-    max-width: 640px;
+    font-size: 14px;
+    max-width: 700px;
     margin: 0 auto;
     line-height: 1.5;
   }
-
-  /* Grid */
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    align-items: stretch;
   }
+  @media (max-width: 1200px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 22px;
-    cursor: pointer;
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    border-top: 3px solid var(--neon-pink);
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-    overflow: hidden;
   }
   .card:hover {
-    transform: translateY(-4px);
-    background: var(--card-hover);
     border-color: var(--neon-cyan);
-    box-shadow: 0 10px 30px rgba(0, 240, 255, 0.12);
+    border-top-color: var(--neon-cyan);
   }
-  .player-tag {
-    display: inline-flex;
+  .card-top {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 6px;
+    padding: 10px 14px;
+    background: #0c0f17;
+    border-bottom: 1px solid var(--border);
     font-size: 12px;
-    font-weight: 600;
-    color: var(--neon-gold);
-    background: rgba(255, 200, 0, 0.1);
-    border: 1px solid rgba(255, 200, 0, 0.3);
-    padding: 4px 10px;
-    border-radius: 6px;
-    margin-bottom: 14px;
-    width: fit-content;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .player-label { color: var(--neon-gold); text-transform: uppercase; }
+  .age-label { color: var(--muted); }
+  .photo-box {
+    width: 100%;
+    height: 240px;
+    background: #080a0f;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+  .photo-fallback {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--border);
+    letter-spacing: 3px;
+  }
+  .card-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
   }
   .alias {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--neon-pink);
+    font-weight: 800;
+  }
+  .name { font-size: 22px; font-weight: 800; margin-top: 2px; line-height: 1.2; }
+  .role { font-size: 13px; color: var(--neon-cyan); margin-top: 4px; font-weight: 600; }
+  .pitch { font-size: 13px; line-height: 1.5; color: #e6eaf2; font-weight: 500; }
+  .quote {
+    padding: 10px 12px;
+    border-left: 2px solid var(--neon-pink);
+    background: rgba(255, 42, 133, 0.06);
+    font-style: italic;
     font-size: 13px;
+    line-height: 1.45;
+    color: #f0d5e2;
+  }
+  .sec-title {
+    font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    color: var(--neon-pink);
-    font-weight: 700;
-  }
-  .name {
-    font-size: 22px;
-    font-weight: 700;
-    margin: 4px 0 6px;
-  }
-  .role {
-    font-size: 14px;
     color: var(--neon-cyan);
-    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+    font-weight: 700;
   }
-  .pitch {
-    font-size: 14px;
-    color: #c5cde0;
-    line-height: 1.5;
-    margin-bottom: 18px;
-  }
+  .bio { font-size: 13px; line-height: 1.55; color: #c8d0e3; }
+  ul { padding-left: 16px; font-size: 13px; line-height: 1.5; color: #c8d0e3; }
+  li { margin-bottom: 4px; }
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 18px;
+    gap: 5px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
   }
   .tag {
-    font-size: 12px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid var(--border);
-    padding: 3px 8px;
-    border-radius: 6px;
-    color: var(--muted);
-  }
-  .btn-open {
-    width: 100%;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid var(--neon-cyan);
-    background: rgba(0, 240, 255, 0.08);
-    color: var(--neon-cyan);
-    font-weight: 600;
-    font-size: 13px;
+    font-size: 11px;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .card:hover .btn-open {
-    background: var(--neon-cyan);
-    color: #07090d;
-  }
-
-  /* Modal */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 7, 11, 0.85);
-    backdrop-filter: blur(6px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    z-index: 100;
-  }
-  .modal-backdrop.active { display: flex; }
-  .modal {
-    background: #121622;
-    border: 1px solid var(--neon-pink);
-    box-shadow: 0 0 40px rgba(255, 42, 133, 0.2);
-    border-radius: 16px;
-    max-width: 620px;
-    width: 100%;
-    padding: 28px;
-    position: relative;
-    max-height: 90vh;
-    overflow-y: auto;
-  }
-  .close-btn {
-    position: absolute;
-    top: 18px;
-    right: 18px;
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    font-size: 18px;
-    cursor: pointer;
-  }
-  .close-btn:hover { color: #fff; border-color: #fff; }
-  .modal-quote {
-    margin: 14px 0 18px;
-    padding: 12px 16px;
-    border-left: 3px solid var(--neon-pink);
-    background: rgba(255, 42, 133, 0.07);
-    font-style: italic;
-    color: #f3d7e4;
-    font-size: 14px;
-    line-height: 1.5;
-  }
-  .section-title {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--neon-cyan);
-    margin: 16px 0 8px;
-  }
-  .modal p, .modal li {
-    font-size: 14px;
-    line-height: 1.6;
-    color: #d2d8e8;
-  }
-  .modal ul { padding-left: 18px; }
-  .modal li { margin-bottom: 5px; }
-  .assign-bar {
-    margin-top: 22px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .assign-bar input {
-    flex: 1;
-    min-width: 160px;
+    letter-spacing: 0.5px;
     background: #0b0e16;
     border: 1px solid var(--border);
-    color: #fff;
-    padding: 9px 12px;
-    border-radius: 8px;
-    font-size: 14px;
-  }
-  .assign-bar button {
-    background: var(--neon-pink);
-    border: none;
-    color: #fff;
-    font-weight: 600;
-    padding: 9px 16px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 13px;
+    padding: 3px 7px;
+    color: var(--muted);
   }
 </style>
 </head>
@@ -253,159 +175,153 @@
   <header>
     <div class="badge">Сан-Кастильо • Флорида • 2010-е</div>
     <h1>Досье банды: <span>Nice Little Heist</span></h1>
-    <p class="subtitle">
-      Нажми на любую карточку, чтобы открыть досье.
-    </p>
+    <p class="subtitle">Ознакомьтесь со своими досье, навыками и стартовым шмотом перед созвоном.</p>
   </header>
 
   <div class="grid" id="cardsGrid"></div>
 </div>
-
-<div class="modal-backdrop" id="modalBackdrop">
-  <div class="modal">
-    <button class="close-btn" id="closeModal">✕</button>
-    <div class="player-tag" id="mPlayer"></div>
-    <div class="alias" id="mAlias"></div>
-    <h2 class="name" id="mName"></h2>
-    <div class="role" id="mRole"></div>
-    <div class="modal-quote" id="mQuote"></div>
-
-    <div class="section-title">Кто такой и откуда взялся</div>
-    <p id="mBio"></p>
-
-    <div class="section-title">В чём тащит на деле</div>
-    <ul id="mSkills"></ul>
-
-    <div class="section-title">Что всегда при себе</div>
-    <ul id="mGear"></ul>
-
-    <div class="assign-bar">
-      <input type="text" id="playerInput" placeholder="Имя игрока (если решили махнуться)">
-      <button id="savePlayerBtn">Закрепить роль</button>
-    </div>
-  </div>
-</div>
-
 <script>
 const CREW = [
   {
-    id: "jules",
     player: " ",
+    age: "27 лет",
+    photo: "jules.jpg",
+    initials: "JM",
     alias: "«Лемур»",
     name: "Джулиан Мерсер",
     role: "Лицо команды • Хастлер • Переговорщик",
     pitch: "Местный пройдоха, который знает весь город, умеет продать снег эскимосам и выкрутится языком там, где другие уже схватились бы за стволы.",
-    tags: ["Харизма", "Обман", "Убеждение"],
     bio: "Коренной житель Сан-Кастильо, выросший на перепродаже битых тачек, левых билетов и сомнительных стартапов. Именно через него команда держит контакт с заказчиками и разруливает проблемы с арендой, вышибалами и полицией на словах.",
+    ],
     gear: [
       "Пистолет скрытого ношения (на всякий пожарный)",
       "Пачка одноразовых «раскладушек» с левыми симками",
-      "Непоколебимая наглость"
-    ]
+      "Поддельные пропуска, отмычки и непоколебимая наглость"
+    ],
+    tags: ["Харизма"]
   },
   {
-    id: "felix",
     player: " ",
+    age: "23 года",
+    photo: "felix.jpg",
+    initials: "FV",
     alias: "«Вегас»",
     name: "Феликс Вега",
     role: "Хакер • Электронщик • Взлом систем",
     pitch: "Залётный британский технарь из Лондона с долгами и мечтой сорвать куш и уехать в Вегас. Отвечает за камеры, замки и полицейский эфир.",
-    tags: ["Электроника", "Скрытность", "Сканер"],
     bio: "Перебрался во Флориду из Лондона месяц назад после тёмной истории с кредиторами. Коннор притащил его в команду, когда парням срочно понадобился человек с головой и ноутбуком. Постоянно сидит на кофеине и ковыряется в кривых прошивках.",
+    ],
     gear: [
-      "Потёртый ноутбук с пачкой хакерского софта",
+      "Потёртый ноутбук с пачкой хакерского софта и сканером копов",
       "Набор отмычек для электрощитков и мультитул",
       "Две банки ледяного энергетика (спасают в критический момент)"
-    ]
+    ],
+    tags: ["Интеллект"]
   },
   {
-    id: "rafa",
     player: " ",
+    age: "24 года",
+    photo: "rafa.jpg",
+    initials: "RS",
     alias: "«Эш»",
     name: "Рафаэль Сория",
     role: "Подрывник • Механик • Водитель",
     pitch: "Душевный кубинец из огромной семьи в Хайалиа. Чинит всё на свете, крутит баранку как в «Форсаже» и обожает всё, что дымит и бахает.",
-    tags: ["Вождение", "Взрывчатка", "Механика", "Первая помощь"],
-bio: "Вырос в шумной кубинской семье из двенадцати человек, где с детства научился и перебирать движки в гараже, и заматывать порезы быстрее скорой. Бывший кальянщик с золотыми руками, который превращает бытовую химию в дымовые и светошумовые сюрпризы.",
-gear: [
-"Набор инструментов, изолента и связка самодельных шашек (дым/флеш)",
-"Пистолет и обрез на случай совсем близкого контакта",
-"Ключи от старого тёмно-синего Honda Civic"
-]
-},
-{
-id: "connor",
-player: " ",
-alias: "«Кон»",
-name: "Коннор Уолш",
-role: "Экс-спецназ • Тактик • Силовая опора",
-pitch: "Хмурый бостонец с армейской закалкой. Когда дипломатия заканчивается и начинает свистеть свинец, именно он прикрывает спины всей банды.",
-tags: ["Стрельба", "Тактика", "Атлетика"],
-bio: "Американец ирландского происхождения из Бостона, прошедший горячие точки и уволенный со службы за слишком крутой нрав. Именно он познакомился с Феликсом в баре и привёл его в дом. Надёжный и единственный, кто не теряет голову в перестрелке.",
-gear: [
-"Тяжёлый армейский пистолет и компактный пистолет-пулемёт в сумке",
-"Монтировка, тактический нож и жгут в кармане",
-"Железные нервы и привычка сидеть лицом к выходу"
-]
-}
-];
-let selectedIndex = 0;
-function renderCards() {
-  const grid = document.getElementById("cardsGrid");
-  grid.innerHTML = "";
-  CREW.forEach((char, idx) => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `
-      <div>
-        <div class="player-tag">👤 ${char.player}</div>
-        <div class="alias">${char.alias}</div>
-        <div class="name">${char.name}</div>
-        <div class="role">${char.role}</div>
-        <p class="pitch">${char.pitch}</p>
-      </div>
-      <div>
-        <div class="tags">${char.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
-        <button class="btn-open">Открыть досье</button>
-      </div>
-    `;
-    card.onclick = () => openModal(idx);
-    grid.appendChild(card);
-  });
-}
-
-function openModal(idx) {
-  selectedIndex = idx;
-  const c = CREW[idx];
-  document.getElementById("mPlayer").textContent = "👤 " + c.player;
-  document.getElementById("mAlias").textContent = c.alias;
-  document.getElementById("mName").textContent = c.name;
-  document.getElementById("mRole").textContent = c.role;
-  document.getElementById("mQuote").textContent = c.quote;
-  document.getElementById("mBio").textContent = c.bio;
-  document.getElementById("mSkills").innerHTML = c.skills.map(s => `<li>${s}</li>`).join("");
-  document.getElementById("mGear").innerHTML = c.gear.map(g => `<li>${g}</li>`).join("");
-  document.getElementById("playerInput").value = "";
-  document.getElementById("modalBackdrop").classList.add("active");
-}
-
-document.getElementById("closeModal").onclick = () => {
-  document.getElementById("modalBackdrop").classList.remove("active");
-};
-document.getElementById("modalBackdrop").onclick = (e) => {
-  if (e.target.id === "modalBackdrop") {
-    document.getElementById("modalBackdrop").classList.remove("active");
+    bio: "Вырос в шумной кубинской семье из двенадцати человек, где с детства научился и перебирать движки в гараже, и заматывать порезы быстрее скорой. Бывший кальянщик с золотыми руками, который превращает бытовую химию в дымовые и светошумовые сюрпризы.",
+    gear: [
+      "Набор инструментов, изолента и связка самодельных шашек (дым/флеш)",
+      "Пистолет и обрез на случай совсем близкого контакта",
+      "Ключи от старого тёмно-синего Honda Civic банды"
+    ],
+    tags: ["Ловкость"]
+  },
+  {
+    player: " ",
+    age: "29 лет (говорит, что 30)",
+    photo: "connor.jpg",
+    initials: "CW",
+    alias: "«Кон»",
+    name: "Коннор Уолш",
+    role: "Экс-спецназ • Тактик • Силовая опора",
+    pitch: "Хмурый бостонец с армейской закалкой. Когда дипломатия заканчивается и начинает свистеть свинец, именно он прикрывает спины всей банды.",
+    bio: "Американец ирландского происхождения из Бостона, прошедший горячие точки и уволенный со службы за слишком крутой нрав. Именно он познакомился с Феликсом в баре и привёл его в дом. Молчаливый, надёжный и единственный, кто не теряет голову в перестрелке.",
+    gear: [
+      "Тяжёлый армейский пистолет и компактный пистолет-пулемёт в сумке",
+      "Монтировка, тактический нож и жгут в кармане",
+      "Железные нервы и привычка сидеть лицом к выходу"
+    ],
+    tags: ["Сила"]
   }
-};
-document.getElementById("savePlayerBtn").onclick = () => {
-  const val = document.getElementById("playerInput").value.trim();
-  if (!val) return;
-  CREW[selectedIndex].player = "Игрок: " + val;
-  document.getElementById("mPlayer").textContent = "👤 " + CREW[selectedIndex].player;
-  renderCards();
-};
+];
 
-renderCards();
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+const grid = document.getElementById("cardsGrid");
+
+CREW.forEach(c => {
+  const card = el("div", "card");
+
+  const top = el("div", "card-top");
+  top.appendChild(el("span", "player-label", c.player));
+  top.appendChild(el("span", "age-label", c.age));
+  card.appendChild(top);
+
+  const photoBox = el("div", "photo-box");
+  const img = document.createElement("img");
+  img.src = c.photo;
+  img.alt = c.name;
+  const fallback = el("div", "photo-fallback", c.initials);
+  fallback.style.display = "none";
+  img.onerror = () => {
+    img.style.display = "none";
+    fallback.style.display = "block";
+  };
+  photoBox.appendChild(img);
+  photoBox.appendChild(fallback);
+  card.appendChild(photoBox);
+
+  const body = el("div", "card-body");
+
+  const head = el("div");
+  head.appendChild(el("div", "alias", c.alias));
+  head.appendChild(el("div", "name", c.name));
+  head.appendChild(el("div", "role", c.role));
+  body.appendChild(head);
+
+  body.appendChild(el("p", "pitch", c.pitch));
+  body.appendChild(el("div", "quote", c.quote));
+
+  const bioSec = el("div");
+  bioSec.appendChild(el("div", "sec-title", "Досье"));
+  bioSec.appendChild(el("p", "bio", c.bio));
+  body.appendChild(bioSec);
+
+  const skillsSec = el("div");
+  skillsSec.appendChild(el("div", "sec-title", "В чём тащит"));
+  const ulSkills = el("ul");
+  c.skills.forEach(s => ulSkills.appendChild(el("li", "", s)));
+  skillsSec.appendChild(ulSkills);
+  body.appendChild(skillsSec);
+
+  const gearSec = el("div");
+  gearSec.appendChild(el("div", "sec-title", "При себе"));
+  const ulGear = el("ul");
+  c.gear.forEach(g => ulGear.appendChild(el("li", "", g)));
+  gearSec.appendChild(ulGear);
+  body.appendChild(gearSec);
+
+  const tagsRow = el("div", "tags");
+  c.tags.forEach(t => tagsRow.appendChild(el("span", "tag", t)));
+  body.appendChild(tagsRow);
+
+  card.appendChild(body);
+  grid.appendChild(card);
+});
 </script>
 </body>
 </html>
